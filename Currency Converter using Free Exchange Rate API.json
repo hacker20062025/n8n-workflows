@@ -1,0 +1,115 @@
+{
+  "name": "Currency Converter using Free Exchange Rate API",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        -144
+      ],
+      "id": "17d2fda6-3c06-4a65-9f4b-b255d0cb1aeb",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2973c761-fbe6-4552-8384-87cc44b80372",
+              "name": "amount",
+              "value": 100,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -224,
+        -144
+      ],
+      "id": "2f8154d6-bf01-418e-8d5a-c56f9196960b",
+      "name": "Input Amount"
+    },
+    {
+      "parameters": {
+        "url": "https://open.er-api.com/v6/latest/MAD",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -16,
+        -144
+      ],
+      "id": "13939601-86b7-4dc7-86f3-8dd41fb26bad",
+      "name": "Get Exchange Rates"
+    },
+    {
+      "parameters": {
+        "jsCode": "const amount = $('Input Amount').first().json.amount;\nconst rates = $input.first().json.rates;\n\nconst result = [];\n\nfor (const currency in rates) {\n    result.push({\n        json: {\n            from: \"MAD\",\n            to: currency,\n            amount: amount,\n            converted_amount: Number((amount * rates[currency]).toFixed(2))\n        }\n    });\n}\n\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        192,
+        -144
+      ],
+      "id": "54d89282-00c5-4c92-ab02-3b3631491f22",
+      "name": "Convert Currency"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Input Amount",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input Amount": {
+      "main": [
+        [
+          {
+            "node": "Get Exchange Rates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Exchange Rates": {
+      "main": [
+        [
+          {
+            "node": "Convert Currency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "3a4e7a84-2fdf-4b6d-a3f0-7c3a9c0a1e49",
+  "meta": {
+    "instanceId": "ed4d4566bb49367b161aeccef229c7e3cef15bc3b5874daf6b8f75afc42b29e2"
+  },
+  "nodeGroups": [],
+  "id": "uH1sBsy3zfV4EYby",
+  "tags": []
+}
